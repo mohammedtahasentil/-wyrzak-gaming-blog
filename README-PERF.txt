@@ -64,6 +64,17 @@ MODIFIER LE CODE
   (Node.js requis) pour régénérer app.min.css / app.min.js et mettre à jour le numéro de version.
 - logo-wyrzak.png n'est plus utilisé par le site (remplacé par logo-wyrzak.webp) ; vous pouvez le supprimer.
 
+MENU MOBILE (SANDWICH)
+- En dessous de 981 px, le menu est remplacé par un bouton "sandwich" (en haut à gauche) ; le logo se centre,
+  recherche et thème restent à droite. Le menu s'ouvre en panneau superposé (aucun décalage de la page : CLS 0)
+  avec un voile sombre, et la page ne défile plus derrière.
+- Il se ferme : au 2e clic sur le bouton (qui devient une croix), avec Échap (le focus revient au bouton),
+  en cliquant hors du menu, sur un lien, sur la loupe, ou en repassant en largeur bureau.
+- Accessibilité : <button> avec aria-expanded / aria-controls / libellé "Open menu" / "Close menu",
+  liens de 56 px de haut, page active marquée (aria-current), prefers-reduced-motion respecté.
+- Sans JavaScript : le menu reste affiché en ligne comme avant (balise <noscript>).
+- Sources : style.css (bloc "v7") et main.js (fin du fichier) ; build.sh a été relancé.
+
 NOTE
 - Les 6 liens d'articles en href="#" (et les liens légaux du pied de page) n'ont pas encore de page :
   pensez à créer ces pages pour le SEO (chaque article = une URL indexable).

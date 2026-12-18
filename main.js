@@ -196,3 +196,32 @@
   function go() { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(start, { timeout: 3000 }); }
   if (document.readyState === "complete") go(); else addEventListener("load", go);
 })();
+
+// Menu mobile (sandwich) : ouverture/fermeture, Échap, clic hors du menu, retour au bureau
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById("menuBtn");
+  var nav = document.getElementById("mainnav");
+  if (!btn || !nav) return;
+  var mq = window.matchMedia("(max-width: 980px)");
+  function set(open, restoreFocus) {
+    root.classList.toggle("menu-open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    if (!open && restoreFocus) btn.focus();
+  }
+  btn.addEventListener("click", function () { set(!root.classList.contains("menu-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && root.classList.contains("menu-open")) set(false, true);
+  });
+  // clic sur le voile ou en dehors de l'en-tête
+  document.addEventListener("click", function (e) {
+    if (!root.classList.contains("menu-open")) return;
+    if (!e.target.closest("header")) set(false);
+  });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  var srch = document.getElementById("srch");
+  if (srch) srch.addEventListener("click", function () { set(false); });
+  var onChange = function (e) { if (!e.matches) set(false); };
+  if (mq.addEventListener) mq.addEventListener("change", onChange); else mq.addListener(onChange);
+})();
