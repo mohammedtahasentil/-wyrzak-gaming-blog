@@ -1,13 +1,15 @@
 (function () {
   var root = document.documentElement;
-  document.getElementById("theme").addEventListener("click", function () {
-    var cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  var themeBtn = document.getElementById("theme");
+  if (themeBtn) themeBtn.addEventListener("click", function () {
+    var cur = root.dataset.theme || "dark";
     var next = cur === "dark" ? "light" : "dark";
     root.dataset.theme = next;
     try { localStorage.setItem("wyrzak-theme", next); } catch (e) {}
   });
   var q = document.getElementById("q");
-  document.getElementById("srch").addEventListener("click", function () { q.scrollIntoView({ block: "center" }); q.focus(); });
+  var srchBtn = document.getElementById("srch");
+  if (srchBtn && q) srchBtn.addEventListener("click", function () { q.scrollIntoView({ block: "center" }); q.focus(); });
   // Filtre simple des articles de la page courante
   function filter() {
     var v = q.value.trim().toLowerCase();
@@ -15,8 +17,7 @@
       a.classList.toggle("hide", v && a.textContent.toLowerCase().indexOf(v) < 0);
     });
   }
-  q.addEventListener("input", filter);
-  q.form.addEventListener("submit", function (e) { e.preventDefault(); filter(); });
+  if (q) { q.addEventListener("input", filter); if (q.form) q.form.addEventListener("submit", function (e) { e.preventDefault(); filter(); }); }
 })();
 
 // Carrousel "Trending now" : boucle + autoplay (pause au survol / focus)
@@ -121,14 +122,15 @@
   track.addEventListener("dragstart", function (e) { e.preventDefault(); });
   track.style.display = "flex";
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var pos = 0, last = 0, holdUntil = 0, hover = false;
+  var pos = 0, last = 0, holdUntil = 0, hover = false, vis = true;
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }).observe(track);
   function w() { return set.offsetWidth; }
   function wrap() { var W = w(); if (W && track.scrollLeft >= W) track.scrollLeft -= W; else if (W && track.scrollLeft <= 0) track.scrollLeft += W; }
   function hold(ms) { holdUntil = performance.now() + ms; }
   function frame(t) {
     var dt = Math.min(64, t - last) / 1000; last = t;
     if (t < holdUntil) { pos = track.scrollLeft; }
-    else if (!document.hidden) {
+    else if (!document.hidden && vis) {
       pos += (hover ? 14 : 38) * dt;
       var W = w(); if (W && pos >= W) pos -= W;
       track.scrollLeft = pos;
@@ -173,15 +175,24 @@
   if (!reduce) requestAnimationFrame(function (t) { last = t; frame(t); });
 })();
 
-// Hero : vidéo de fond (fondu à la lecture ; désactivée si mouvement réduit ou économie de données)
+// Hero : vidéo de fond — chargée seulement après le "load", sur grand écran et connexion correcte
+// (jamais sur mobile / économie de données / mouvement réduit : l'affiche CSS suffit)
 (function () {
   var v = document.querySelector(".hero-video");
   if (!v) return;
   var c = navigator.connection || {};
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || c.saveData) { v.remove(); return; }
-  v.muted = true;
+  var slow = c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || "");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || slow || !matchMedia("(min-width: 761px)").matches) { v.remove(); return; }
   function mark() { if (!v.paused && v.currentTime > 0) { v.classList.add("is-playing"); v.removeEventListener("timeupdate", mark); } }
-  v.addEventListener("playing", mark); v.addEventListener("timeupdate", mark); mark();
-  var p = v.play(); if (p && p.catch) p.catch(function () {});
-  document.addEventListener("visibilitychange", function () { if (document.hidden) v.pause(); else v.play().catch(function () {}); });
+  function start() {
+    [["webm", "video/webm"], ["mp4", "video/mp4"]].forEach(function (s) {
+      var el = document.createElement("source"); el.src = v.dataset[s[0]]; el.type = s[1]; v.appendChild(el);
+    });
+    v.muted = true; v.load();
+    v.addEventListener("playing", mark); v.addEventListener("timeupdate", mark);
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    document.addEventListener("visibilitychange", function () { if (document.hidden) v.pause(); else v.play().catch(function () {}); });
+  }
+  function go() { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(start, { timeout: 3000 }); }
+  if (document.readyState === "complete") go(); else addEventListener("load", go);
 })();
