@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wyrzak.com/sitemap.xml
