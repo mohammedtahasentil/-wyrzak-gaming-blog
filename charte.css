@@ -1,0 +1,26 @@
+/* Charte visuelle WYRZAK – Matrix Green */
+:root {
+  --matrix-black: #000000;
+  --matrix-deep: #0A1612;
+  --dark-forest: #10251C;
+  --matrix-green: #1A372A;
+  --digital-forest: #23553C;
+  --emerald-green: #3C7351;
+  --neon-moss: #6E9B69;
+  --light-green-grey: #D8E4D9;
+
+  --background: var(--matrix-black);
+  --surface: var(--matrix-deep);
+  --primary: var(--emerald-green);
+  --accent: var(--neon-moss);
+  --text: var(--light-green-grey);
+}
+
+/* WYRZAK CTA accent — reserved for actions and selected highlights */
+:root {
+  --cta-orange: #FF6A00;
+  --cta-mid: #FF9800;
+  --cta-yellow: #FFD400;
+  --cta-text: #080808;
+  --cta-gradient: linear-gradient(105deg, #FF6A00 0%, #FF9800 48%, #FFD400 100%);
+}
